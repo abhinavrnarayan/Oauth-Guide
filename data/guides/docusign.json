@@ -1,0 +1,279 @@
+{
+  "slug": "docusign",
+  "app": "Docusign",
+  "category": "eSignature & Contracts",
+  "website": "https://www.docusign.com/",
+  "developerPortal": "https://admindemo.docusign.com/apps-and-keys",
+  "authorizeUrl": "https://account-d.docusign.com/oauth/auth",
+  "tokenUrl": "https://account-d.docusign.com/oauth/token",
+  "composioManaged": "no",
+  "difficulty": "hard",
+  "verdict": "Testing is free and instant. Connecting other companies' accounts needs the Partner Program.",
+  "approval": {
+    "answer": "Yes, as a Docusign partner",
+    "summary": "Every app must be promoted from a developer account to a production account through Go-Live. If other Docusign customers will connect their own accounts, you must also join the Docusign Partner Program.",
+    "evidence": "sourced",
+    "quotes": [
+      {
+        "sourceId": "golive",
+        "text": "you must promote your application's integration key (IK) from your developer account to a production Docusign account"
+      },
+      {
+        "sourceId": "golive",
+        "text": "To launch a public integration, you must join the Docusign Partner Program"
+      }
+    ]
+  },
+  "recommendedPath": "Build on a free developer account today, and apply to the Partner Program the same day. The program is the step you control least, and it can also give you a free account to host the production key.",
+  "timeToTesting": "45 min",
+  "timeToProduction": "1 to 2 days as a partner",
+  "effort": "4 to 8 hours",
+  "dataAccessNote": "Demo and production are separate. Find each user's API address from /oauth/userinfo, and do not poll one envelope more than once in 15 minutes.",
+  "agentHandoff": {
+    "agentCanDo": [
+      "Write the Authorization Code flow with the demo and production hosts as settings",
+      "Look up each account's base_uri from /oauth/userinfo and cache it",
+      "Replace status polling with Docusign Connect webhooks, so the app passes the rate-limit check",
+      "Prepare the Composio custom auth config for the production key"
+    ],
+    "humanMustDo": [
+      "Create the developer account and the integration key. A key cannot be deleted",
+      "Apply to the Docusign Partner Program",
+      "Complete identity verification if the console asks for it",
+      "Sign in with admin or developer access to the production account, then add a new secret and the redirect URIs there"
+    ]
+  },
+  "setupArtifact": {
+    "label": "Find each Docusign account's API address",
+    "language": "typescript",
+    "code": "// Register this redirect URI in the demo app, and again in production after Go-Live:\n// https://backend.composio.dev/api/v3/toolkits/auth/callback\n\nconst authHost = isProduction ? \"https://account.docusign.com\" : \"https://account-d.docusign.com\";\nconst res = await fetch(`${authHost}/oauth/userinfo`, {\n  headers: { Authorization: `Bearer ${accessToken}` }\n});\nif (!res.ok) throw new Error(`userinfo failed: ${res.status}`);\nconst { accounts } = await res.json();\nconst account = accounts.find((a: { is_default: boolean }) => a.is_default) ?? accounts[0];\nconst apiBase = `${account.base_uri}/restapi`; // Cache this. It seldom changes."
+  },
+  "blockers": [
+    {
+      "title": "Public integrations need the Partner Program",
+      "detail": "If many Docusign customers will authorise your app with their own accounts, Docusign classes it as a public integration. You must join the Partner Program to launch it.",
+      "workaround": "Apply on day one. Meanwhile, give pilot users free developer accounts so they can test the signing flow.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "golive",
+          "text": "You are building a public integration that multiple Docusign customers will authorize and use with their own Docusign accounts"
+        },
+        {
+          "sourceId": "golive",
+          "text": "To launch a public integration, you must join the Docusign Partner Program"
+        }
+      ]
+    },
+    {
+      "title": "You need a production account to host the key",
+      "detail": "Go-Live needs a paid production account where you have admin or developer access. ISV partners may get a free management account.",
+      "workaround": "Ask for the free management account in your partner application before you buy a plan.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "golive",
+          "text": "You have a paid production account to manage the integration in production. ISV partners may qualify for a free management account through the partner program"
+        }
+      ]
+    },
+    {
+      "title": "Secrets and redirect URIs are not copied",
+      "detail": "Go-Live copies the integration key. Secrets and redirect URIs are not copied, so you must add them again in production.",
+      "workaround": "Sign-in fails in production until you do this. Put these on the launch checklist: new secret, redirect URIs, and the auth host account.docusign.com. Changes can take five minutes to apply.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "golive",
+          "text": "Configuration settings such as secrets and redirect URIs are not copied automatically"
+        }
+      ]
+    },
+    {
+      "title": "Polling can fail your Go-Live review",
+      "detail": "An app may ask for the status of one envelope once in 15 minutes. More calls still work, but Docusign records them as violations, and that can fail the review.",
+      "workaround": "Use Docusign Connect webhooks. If you must poll, wait 20 minutes between calls.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "limits",
+          "text": "it will be flagged as a violation of rate limits, which can cause your app to fail review for Go-Live"
+        }
+      ]
+    },
+    {
+      "title": "Identity verification in the new Developer Console",
+      "detail": "Docusign is moving Go-Live into a new Developer Console, now in open beta. There, most accounts must verify identity once before promotion.",
+      "workaround": "Use an account that belongs to the person who can prove identity for your company. If your app is in the older Apps and Keys page, follow the legacy steps.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "golive",
+          "text": "The Developer Console Go-Live process requires account-level Identity Verification for most accounts prior to submitting an app to be copied to the production environment"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Create a developer account and an integration key",
+      "detail": "Open Apps and Keys, add an app, add a secret key and copy it at once. It is shown only one time. Then add your redirect URI.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "configure",
+          "text": "You are only able to view your secret key immediately after creating it"
+        }
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "agent",
+      "title": "Write the Authorization Code flow",
+      "detail": "Keep the secret on your server. Use account-d.docusign.com for the demo environment.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "auth",
+          "text": "Confidential Authorization Code Grant, which should be used by apps that can secure a secret key"
+        }
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "agent",
+      "title": "Use the account's own API address",
+      "detail": "Read base_uri from the userinfo endpoint after sign-in. Do not write demo.docusign.net into the code.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "after",
+          "text": "You can use the Authentication Service UserInfo endpoint to get the base URI for an account"
+        }
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Join the Partner Program and choose the classification",
+      "detail": "Choose Public integration when customers use their own Docusign accounts. The choice also affects billing.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "esign",
+          "text": "Your choice of integration classification at Go-Live also affects how envelopes are billed on your production account"
+        }
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "provider",
+      "title": "Go-Live review",
+      "detail": "Some apps are promoted automatically. If Docusign needs a manual review, it usually takes 24 to 48 hours.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "golive",
+          "text": "Manual reviews are typically completed within 24–48 hours"
+        }
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Set up the production key",
+      "detail": "Add a new secret and the redirect URIs in the production account, and change the auth host to account.docusign.com.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "after",
+          "text": "Update your OAuth2 authentication host to https://account.docusign.com instead of https://account-d.docusign.com"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "claim": "A paid account is enough to launch for other customers",
+      "result": "corrected",
+      "note": "Our first version rated this Medium. Docusign requires the Partner Program for public integrations, so the rating is now Hard."
+    },
+    {
+      "claim": "The classification can never be changed",
+      "result": "unverified",
+      "note": "Our first version said this, but the page we cited does not. We removed it."
+    },
+    {
+      "claim": "You must make 20 test calls before Go-Live",
+      "result": "unverified",
+      "note": "Our first version said this. We did not find the rule on the current pages, so we removed it."
+    },
+    {
+      "claim": "No Composio managed app",
+      "result": "confirmed",
+      "note": "Composio's Docusign page says managed OAuth is not available."
+    }
+  ],
+  "sources": [
+    {
+      "id": "golive",
+      "title": "Docusign Go-Live",
+      "url": "https://developers.docusign.com/platform/go-live/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "esign",
+      "title": "eSignature REST API Go-Live and classifications",
+      "url": "https://developers.docusign.com/docs/esign-rest-api/go-live/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "after",
+      "title": "After Go-Live",
+      "url": "https://developers.docusign.com/platform/go-live/after-go-live/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "limits",
+      "title": "eSignature rules and limits",
+      "url": "https://developers.docusign.com/docs/esign-rest-api/esign101/rules-and-limits/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "configure",
+      "title": "Configure your app",
+      "url": "https://developers.docusign.com/platform/configure-app/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "auth",
+      "title": "Authorization Code Grant",
+      "url": "https://developers.docusign.com/platform/auth/authcode/",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "attempts": [
+    {
+      "what": "Opened the developer portal signed out (https://admindemo.docusign.com/apps-and-keys)",
+      "result": "blocked",
+      "detail": "The page opens (HTTP 200) and shows a sign-in prompt. An agent stops here without an account.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Sent a fake client ID to the token endpoint (https://account-d.docusign.com/oauth/token)",
+      "result": "worked",
+      "detail": "The endpoint is live. It rejected the fake request with \"invalid_grant\" (HTTP 400), as it should.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Looked for an MCP server (https://mcp.docusign.com)",
+      "result": "blocked",
+      "detail": "It exists, but it does not offer self-registration.",
+      "on": "2026-12-12"
+    }
+  ],
+  "lastChecked": "2026-12-12",
+  "generatedBy": "library"
+}

@@ -1,132 +1,279 @@
 {
   "slug": "hubspot",
   "app": "HubSpot",
+  "category": "CRM & Marketing",
   "website": "https://www.hubspot.com/",
   "developerPortal": "https://developers.hubspot.com/",
+  "authorizeUrl": "https://app.hubspot.com/oauth/authorize",
+  "tokenUrl": "https://api.hubapi.com/oauth/v3/token",
   "composioManaged": "yes",
   "difficulty": "medium",
-  "verdict": "Self serve and quick to test with free developer test accounts. An unlisted app with marketplace distribution is capped at 25 installs until it is listed.",
-  "timeToTesting": "About an hour",
-  "timeToProduction": "Unknown: HubSpot's review time was not found",
-  "dataAccessNote": "Scopes are chosen per app. The person installing must be a Super Admin or have Marketplace Access.",
+  "verdict": "Launch to your first 25 customers today, then earn a Marketplace listing.",
+  "approval": {
+    "answer": "Only after 25 installs",
+    "summary": "No review is needed for up to 25 installs. More installs need an approved HubSpot Marketplace listing.",
+    "evidence": "sourced",
+    "quotes": [
+      {
+        "sourceId": "manage",
+        "text": "Until your app is reviewed by the HubSpot Ecosystem Quality team and listed on the Marketplace, you'll be limited to 25 installs"
+      }
+    ]
+  },
+  "recommendedPath": "Register your own app and use the 25 free installs for your launch group. Apply for the listing as soon as 3 outside customers are active. Composio's managed app is the fastest start, but users see an \"unverified app\" warning on it.",
+  "timeToTesting": "45 min",
+  "timeToProduction": "Same day, up to 25 installs",
+  "effort": "3 to 5 hours",
+  "dataAccessNote": "The person who installs must be a Super Admin, or have Marketplace access plus the permissions your scopes need.",
+  "agentHandoff": {
+    "agentCanDo": [
+      "Write app-hsmeta.json with the redirect URL and the smallest scopes",
+      "Write the OAuth exchange and refresh, with a check for optional scopes the user did not grant",
+      "Draft the setup guide, the shared-data table and the scope explanations for the listing"
+    ],
+    "humanMustDo": [
+      "Create the developer account and sign the Acceptable Use Policy",
+      "Add the DNS record that verifies your domain",
+      "Get 3 active customers outside your company, and submit the listing"
+    ]
+  },
+  "setupArtifact": {
+    "label": "HubSpot app config (src/app/app-hsmeta.json)",
+    "language": "json",
+    "code": "{\n  \"uid\": \"ai_crm_assistant\",\n  \"type\": \"app\",\n  \"config\": {\n    \"name\": \"AI CRM Assistant\",\n    \"description\": \"Reads contacts and deals so your assistant can answer CRM questions.\",\n    \"distribution\": \"marketplace\",\n    \"isUserLevel\": true,\n    \"auth\": {\n      \"type\": \"oauth\",\n      \"redirectUrls\": [\n        \"https://backend.composio.dev/api/v3/toolkits/auth/callback\"\n      ],\n      \"requiredScopes\": [\n        \"crm.objects.contacts.read\",\n        \"crm.objects.deals.read\"\n      ],\n      \"optionalScopes\": [\n        \"crm.objects.contacts.write\"\n      ],\n      \"conditionallyRequiredScopes\": []\n    },\n    \"permittedUrls\": {\n      \"fetch\": [\n        \"https://api.hubapi.com\"\n      ],\n      \"iframe\": [],\n      \"img\": []\n    },\n    \"support\": {\n      \"supportEmail\": \"support@example.com\",\n      \"documentationUrl\": \"https://example.com/docs\",\n      \"supportUrl\": \"https://example.com/support\",\n      \"supportPhone\": \"+18005555555\"\n    }\n  }\n}"
+  },
   "blockers": [
     {
-      "title": "25 install cap until listed",
-      "detail": "From 22 September 2025, apps created or migrated to platform version 2025.2 with marketplace distribution are capped at 25 installs until listed. Developer test accounts do not count.",
+      "title": "25 installs until you are listed",
+      "detail": "Apps on developer platform 2025.2 with marketplace distribution stop at 25 installs until the listing is approved. Developer test accounts do not count.",
+      "workaround": "Give the 25 places to customers who will stay active, because you need 3 of them to apply. Private distribution is not a way to grow: it allows only 10 accounts by default.",
       "evidence": "sourced",
-      "sourceIds": [
-        "h-limits",
-        "h-manage"
+      "quotes": [
+        {
+          "sourceId": "limits",
+          "text": "apps that are created or migrated to version 2025.2 are capped at 25 installs until they are listed on the HubSpot Marketplace"
+        },
+        {
+          "sourceId": "manage",
+          "text": "can be installed in up to 25 accounts (not including developer test accounts)"
+        }
       ]
     },
     {
-      "title": "Listing needs 3 active installs and OAuth only",
-      "detail": "To be listed, the app must use OAuth as its only auth method and have at least 3 active, unique installs.",
+      "title": "3 active customers before you can apply",
+      "detail": "The listing needs 3 active installs. Active means a production account outside your company with app activity in the past 30 days.",
+      "workaround": "Schedule at least one real API call a week for each pilot customer, so the install stays active until the review.",
       "evidence": "sourced",
-      "sourceIds": [
-        "h-listing"
+      "quotes": [
+        {
+          "sourceId": "listing",
+          "text": "your app must have at least three active, unique installs"
+        },
+        {
+          "sourceId": "listing",
+          "text": "unaffiliated with your organization, showing successful app activity within the past 30 days"
+        }
       ]
     },
     {
-      "title": "Installer permissions",
-      "detail": "The person installing must be a Super Admin or have Marketplace Access.",
+      "title": "AI connectors need user-level access",
+      "detail": "An app that mainly connects HubSpot to an outside generative AI tool must use user-level permissions, or HubSpot's MCP server, before it can be listed.",
+      "workaround": "Set isUserLevel to true from the start, as in the config here, so you do not have to change it before the listing.",
       "evidence": "sourced",
-      "sourceIds": [
-        "h-limits"
+      "quotes": [
+        {
+          "sourceId": "listing",
+          "text": "it must require user-level permissions by setting access to user-level or be built with HubSpot's MCP Server"
+        }
+      ]
+    },
+    {
+      "title": "Users see an \"unverified app\" warning",
+      "detail": "The install page shows a warning banner until you verify your domain. After that, a banner still says that HubSpot has not reviewed the app, until you are listed. Composio says its own managed HubSpot app also still waits for HubSpot's approval.",
+      "workaround": "Verify your domain before the first outside install. Tell pilot users to expect the banner.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "manage",
+          "text": "When an app doesn't have a verified domain, a banner will appear that indicates the app hasn't been verified"
+        },
+        {
+          "sourceId": "composio",
+          "text": "HubSpot shows this warning because the default Composio-managed HubSpot OAuth app is still awaiting HubSpot approval"
+        }
+      ]
+    },
+    {
+      "title": "Ordinary users cannot install",
+      "detail": "The installer must be a Super Admin, or have Marketplace access and the permissions that match your scopes.",
+      "workaround": "Ask \"Are you a HubSpot Super Admin?\" before you start the connection. If not, offer a link that the user can send to the admin.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "manage",
+          "text": "Users with the HubSpot Marketplace access permission along with any scope groups requested by the app"
+        }
       ]
     }
   ],
   "steps": [
     {
       "phase": "testing",
-      "owner": "you",
-      "title": "Create a developer account and a test account",
-      "detail": "Test accounts are free and do not count toward install limits.",
+      "owner": "agent",
+      "title": "Write app-hsmeta.json",
+      "detail": "Set distribution to marketplace, auth type to oauth, and list the smallest scopes.",
       "evidence": "sourced",
-      "sourceIds": [
-        "h-quickstart",
-        "h-limits"
+      "quotes": [
+        {
+          "sourceId": "config",
+          "text": "The top-level configuration for your app is specified within an app-hsmeta.json configuration file in the app directory"
+        }
       ]
     },
     {
       "phase": "testing",
       "owner": "you",
-      "title": "Create the app and set redirect URLs and scopes",
-      "detail": "On the 2025.2 platform this lives in the app config: auth type oauth, redirectUrls, requiredScopes, optionalScopes. Localhost works for development.",
+      "title": "Create the developer account and upload the app",
+      "detail": "Sign in with the HubSpot CLI, upload the project, and install the app in a developer test account.",
       "evidence": "sourced",
-      "sourceIds": [
-        "h-oauth"
+      "quotes": [
+        {
+          "sourceId": "oauth",
+          "text": "then run the hs project upload command to upload the changes"
+        }
       ]
     },
     {
       "phase": "testing",
-      "owner": "you",
-      "title": "Run the OAuth flow",
-      "detail": "Send users to the authorization URL, then exchange the returned code for access and refresh tokens. Production redirect URLs must use https.",
+      "owner": "agent",
+      "title": "Exchange the code for tokens",
+      "detail": "Send the code to /oauth/v3/token, store the refresh token, and check which optional scopes were granted.",
       "evidence": "sourced",
-      "sourceIds": [
-        "h-quickstart"
+      "quotes": [
+        {
+          "sourceId": "oauth",
+          "text": "You'll then make an API request to /oauth/v3/token with a request body that includes the code"
+        }
       ]
     },
     {
       "phase": "production",
       "owner": "you",
-      "title": "Accept HubSpot's Acceptable Use Policy",
-      "detail": "Required before installing outside test accounts.",
+      "title": "Sign the Acceptable Use Policy",
+      "detail": "On the Distribution tab, choose Begin publishing and sign the policy. Until then, only test accounts can install.",
       "evidence": "sourced",
-      "sourceIds": [
-        "h-limits"
+      "quotes": [
+        {
+          "sourceId": "manage",
+          "text": "Until the AUP is signed, you won't be able to install your app in accounts other than developer test accounts"
+        }
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Submit the listing",
+      "detail": "You need public setup instructions, terms, a privacy policy, prices and a support contact. Submit one app at a time.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "listing",
+          "text": "All URLs in your HubSpot Marketplace listing must lead to live, publicly available, and functional pages"
+        }
       ]
     },
     {
       "phase": "production",
       "owner": "provider",
-      "title": "Marketplace listing review",
-      "detail": "Needed to lift the 25 install cap. Review time not published on the pages read.",
-      "evidence": "uncertain",
-      "sourceIds": [
-        "h-listing",
-        "h-manage"
+      "title": "Wait for the HubSpot review",
+      "detail": "The first result comes within 10 business days. The whole process should end within 60 days of the first feedback.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "listing",
+          "text": "the HubSpot Ecosystem Quality team will complete an initial review within 10 business days"
+        }
       ]
-    }
-  ],
-  "sources": [
-    {
-      "id": "h-limits",
-      "title": "New Marketplace Distribution App Install Limits (changelog)",
-      "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
-      "readOn": "2026-12-12"
-    },
-    {
-      "id": "h-manage",
-      "title": "Manage apps in HubSpot",
-      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
-      "readOn": "2026-12-12"
-    },
-    {
-      "id": "h-listing",
-      "title": "App listing requirements in the HubSpot Marketplace",
-      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
-      "readOn": "2026-12-12"
-    },
-    {
-      "id": "h-oauth",
-      "title": "Working with OAuth (developer platform)",
-      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
-      "readOn": "2026-12-12"
-    },
-    {
-      "id": "h-quickstart",
-      "title": "OAuth Quickstart Guide",
-      "url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/oauth-quickstart-guide",
-      "readOn": "2026-12-12"
     }
   ],
   "checks": [
     {
-      "claim": "Listing review time",
-      "result": "unverified",
-      "note": "Not found on HubSpot's pages. Worth asking HubSpot or a partner."
+      "claim": "Composio's managed app solves scale at once",
+      "result": "corrected",
+      "note": "Our first version recommended this. Composio says the app still awaits HubSpot approval and shows users a warning."
+    },
+    {
+      "claim": "The config file is ready to use",
+      "result": "corrected",
+      "note": "Our first version left out uid, type and config. The file now follows HubSpot's published example."
+    },
+    {
+      "claim": "AI connectors follow the normal listing rules",
+      "result": "corrected",
+      "note": "HubSpot has an extra rule for them: user-level access or its MCP server. We added it."
+    },
+    {
+      "claim": "First review result within 10 business days",
+      "result": "confirmed",
+      "note": "Stated in HubSpot's listing requirements."
+    }
+  ],
+  "sources": [
+    {
+      "id": "manage",
+      "title": "Manage apps in HubSpot: install limits and verified domains",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "limits",
+      "title": "Changelog: marketplace distribution install limits",
+      "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "listing",
+      "title": "App listing requirements",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "config",
+      "title": "App configuration reference",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "oauth",
+      "title": "Working with OAuth",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "composio",
+      "title": "Composio: HubSpot toolkit",
+      "url": "https://docs.composio.dev/toolkits/hubspot.md",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "attempts": [
+    {
+      "what": "Opened the developer portal signed out (https://developers.hubspot.com/)",
+      "result": "blocked",
+      "detail": "The page opens (HTTP 200) and shows a sign-in prompt. An agent stops here without an account.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Sent a fake client ID to the token endpoint (https://api.hubapi.com/oauth/v3/token)",
+      "result": "worked",
+      "detail": "The endpoint is live. It rejected the fake request with \"BAD_AUTH_CODE\" (HTTP 400), as it should.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Looked for an MCP server (https://mcp.hubspot.com)",
+      "result": "blocked",
+      "detail": "It exists, but it does not offer self-registration.",
+      "on": "2026-12-12"
     }
   ],
   "lastChecked": "2026-12-12",

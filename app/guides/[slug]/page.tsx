@@ -8,11 +8,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const g = getGuide((await params).slug);
-  return { title: g ? `${g.app}: OAuth setup and approval` : "Guide not found" };
+  return { title: g ? `${g.app} OAuth approval guide` : "Guide not found" };
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const g = getGuide((await params).slug);
   if (!g) notFound();
-  return <GuideView guide={g} />;
+  return <GuideView guide={g} shareMode="canonical" />;
 }

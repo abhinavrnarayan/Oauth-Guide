@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "OAuth Readiness Guides",
-  description: "How hard is it to get an approved OAuth app with each provider, and what will block you.",
+  title: "OAuth Readiness",
+  description: "Will your OAuth app need approval? What blocks you, how long it takes, and what to do next.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -12,10 +12,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <header className="site">
-          <nav>
-            <Link href="/" className="brand">OAuth Readiness Guides</Link>
-            <Link href="/">Library</Link>
-            <Link href="/generate">Generate a guide</Link>
+          <nav aria-label="Primary">
+            <Link href="/" className="brand">
+              OAuth Readiness
+            </Link>
+            <Link href="/generate" className="btn secondary">
+              Research an app
+            </Link>
           </nav>
         </header>
         <main>{children}</main>

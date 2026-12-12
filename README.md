@@ -1,69 +1,108 @@
 # OAuth Readiness Guides
 
-A library of guides that tell a developer, for each provider, how hard it is to get an approved OAuth app, how long it takes, and what will block them. An agent writes new guides live from an app name or website.
+A developer wants their users to connect an app. This tool tells them whether the provider must approve their OAuth app first, how long that takes, what will block them, and what to do next.
 
-- **Library:** Gmail, Slack, HubSpot, Notion and Xero, chosen to cover each difficulty level and both Composio managed and bring your own apps.
-- **Live generation:** `/generate` runs an agent that researches the provider's own docs, writes a guide, then fact checks its main claims against the pages it cites. Generated guides can be copied as Markdown or shared by link.
-
-## Why this shape
-
-Composio manages OAuth apps for about 158 toolkits, and developers bring their own for about 546 more ([Composio managed auth](https://docs.composio.dev/toolkits/managed-auth)). Developers also bring their own app when they want their name on the consent screen, custom scopes or their own rate limits. Creating the app is rarely the hard part. The hard part is what happens after: review queues, user caps, security assessments and reduced limits for unapproved apps. So each guide:
-
-1. **Leads with the decision:** difficulty, time to a working test app, time to production, and whether Composio already has a managed app.
-2. **Separates testing from production,** because a developer can usually start building the same day, and the approval wait is what they need to plan around.
-3. **Puts blockers before steps,** since those are what change a roadmap.
-4. **Marks every claim** as **Tested** (someone did it hands-on), **Sourced** (the provider's own page says it, linked) or **Uncertain** (inferred, third party, or not found).
-5. **Shows when it was checked,** because these rules change often. Slack's rate limits for non-Marketplace apps changed in May 2025, and HubSpot's install cap arrived in September 2025.
-
-### Difficulty rubric
-
-- **Easy:** self serve, no review needed for production.
-- **Medium:** works at small scale, but production needs a listing or review, or has caps or reduced limits until then.
-- **Hard:** mandatory review with a wait of weeks or more, a security assessment, or partner approval.
-
-### How the agent stays honest
-
-- It runs on Google's Gemini API free tier. It uses Grounding with Google Search to find pages and the URL context tool to read them, and is told to read the provider's own pages rather than rely on snippets or memory.
-- Its answer is checked against a fixed JSON schema (keys, types and allowed values). If the reply does not match, one extra call with no tools reformats it under Gemini's structured output, using only what the first reply said.
-- Its output is cleaned before display: it can never mark anything Tested, a claim marked Sourced that cites no valid https source becomes Uncertain, and invalid sources are dropped.
-- A second pass picks the three claims a developer would rely on most and checks each against its cited page, recording confirmed, corrected or unverified.
-- Any cited page that Gemini's URL context tool tried and failed to open is removed, and claims that relied only on it become Uncertain. This catches made-up or dead links.
-- Shared links carry the whole guide in the URL fragment, so nothing is stored on the server. Anything loaded from a link is cleaned the same way.
+- **Library:** seven reviewed guides: Gmail, Slack, Docusign, HubSpot, Xero, Notion and Linear.
+- **Live agent (`/generate`):** enter any app name or website. The agent reads the provider's own pages and writes a guide you can share.
+- **Proof for each claim:** open any line to see the exact words from an official page. Code checks that those words are really on that page.
+- **Shortcut finder:** some providers let an agent register its own OAuth app, with no console and no review. The agent looks for this in every app.
 
 ## Run it
 
-Requires Node 20 or later.
+Needs Node.js 22 or later.
 
 ```bash
 npm install
-cp .env.example .env.local   # then add your Gemini API key
+cp .env.example .env.local   # add GEMINI_API_KEY for live generation
 npm run dev
 ```
 
-- The library works with no keys.
-- Live generation needs `GEMINI_API_KEY`, a free key from [Google AI Studio](https://aistudio.google.com/api-keys). No billing account is needed.
-- `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash-lite`. On the free tier, [Gemini's pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists Grounding with Google Search as free for Gemini 2.5 Flash-Lite (up to 500 requests a day) and as not available for the newer Flash models, so a newer model would fail at the search step unless the key has billing turned on.
-- `npm run check-guides` checks every library guide for evidence labels, source references and https links.
-- Deploys to Vercel as is. The generate route allows up to 300 seconds.
+The library, search, Markdown copy and share links work without a key. Live generation needs a Gemini key from [Google AI Studio](https://aistudio.google.com/api-keys). A free key works, with no billing account.
 
-Add a guide by dropping a JSON file in `data/guides/` and adding it to `lib/guides.ts`. The format is in `lib/types.ts`.
+```bash
+npm test                          # unit tests
+npm run check-guides              # structure of the library guides
+npm run check-guides -- --live    # opens every source and finds every quote on its page
+npm run build
+```
+
+To deploy on Vercel, set `GEMINI_API_KEY`. The generate route asks for up to 300 seconds.
+
+## The problem, and what we decided
+
+Two things are easy to confuse. The **provider OAuth app** is registered once by the developer. It holds the client ID, the redirect URI and the approval status. A **user connection** is made by each user, and it depends on that app. Composio offers [managed OAuth apps](https://docs.composio.dev/toolkits/managed-auth) for many toolkits. Developers bring their own app when there is no managed one, or when they need their own brand, scopes or limits.
+
+To create a test app usually takes less than an hour. The trouble comes later, when the app must serve other companies' users. So:
+
+1. **The first answer is "Do you need approval?"** It has its own evidence label, because the difficulty rating depends on it. If no page settles it, the guide says so.
+2. **Hands-on effort and waiting time are separate.** A two-hour job with a ten-week queue needs a different plan from a two-day job with no queue.
+3. **Blockers come before setup steps.** Each one has a "What to do". We do not suggest ways around a provider's terms.
+4. **Each step has an owner:** automatable, console work for a person, or a provider wait. Slack and Linear guides can open the provider's "create app" page with the settings filled in.
+5. **No evidence, no claim.** A normal claim has no label, because it has a quote. Only the exceptions are marked: Tested or Uncertain.
+6. **One line first, the rest on demand.** A guide opens with about 160 words. Each line makes sense alone, and opens to the reason, the advice and the source. Text limits are checked in `npm run check-guides`, so guides cannot grow back into walls of text.
+
+## How the agent works
+
+1. **Find pages.** A model suggests likely pages. The agent also reads the docs site's `sitemap.xml`, `llms.txt` and links, then chooses what to open to fill the gaps. It opens pages only on the provider's own domains, plus Composio's page for that toolkit.
+2. **Write.** A stronger model writes the guide from those pages only. Each claim must include a quote.
+3. **Check the words (code).** If a quote is not on its page word for word, the agent gets one chance to find the right sentence. If that fails, the claim becomes Uncertain.
+4. **Check the meaning (second model call).** Does the page support the whole claim? Extra facts are cut. Unsupported claims become Uncertain.
+5. **Try it.** The agent opens the developer portal signed out, and sends a fake client ID to the token endpoint. A reply such as `invalid_client` shows that the endpoint is live. It also looks for an MCP server that accepts new OAuth clients from any agent.
+
+Composio's managed status is read from Composio's page, not guessed by a model. If a Gemini model is missing, busy or out of quota, the next one is used.
+
+The first version used Gemini's Google Search tool and asked a model to check its own sources. That failed in two ways. Search is not included in our free quota, so every run stopped. And in a test on Calendly, the model "confirmed" three claims from a home page that contained none of them. That is why code now checks the words.
+
+## What we checked and corrected
+
+We compared the first version of the library with the providers' pages. These were the most important errors:
+
+| App | Rating | What the first version got wrong |
+| :--- | :--- | :--- |
+| Gmail | Hard | It put sending mail in the Restricted tier. `gmail.send` is Sensitive: about 10 business days and no security assessment. It also missed that Google allows Gmail scopes only for approved use cases. |
+| Slack | Hard | It missed the entry rule: 10 active workspaces before you can submit. It also repeated a GitHub issue about old installs that Slack's own page contradicts. |
+| Docusign | Hard, was Medium | It missed that a public integration must join the Docusign Partner Program. |
+| HubSpot | Medium | It recommended Composio's managed app for scale. That app still awaits HubSpot approval and shows users a warning. It also missed the extra rule for AI connectors. |
+| Xero | Medium | It missed the plans: 5 free connections, then 35 AUD a month. It also missed the ban on AI training with Xero data. |
+| Notion | Easy | It listed a requirement from a page that no longer exists. |
+| Linear | Easy | It marked "no review" as confirmed from a page that does not say it. It also missed that `actor=app` needs a workspace admin. |
+
+On 12 December 2026, all 102 quotes in the library were on their live pages, all 7 token endpoints answered, and the Linear manifest passed Linear's JSON Schema. A weekly GitHub Action repeats the live check, so a changed page shows up as a failed run.
+
+## What we ran for real
+
+Developer portals stop an agent at sign-in. So we looked for a route that does not need one, and found it for two of the seven apps. The MCP servers of **Linear** and **Notion** let an agent register its own OAuth client.
+
+We did this on both, with no account:
+
+| | Linear | Notion |
+| :--- | :--- | :--- |
+| Register a new OAuth client | Client ID in 0.4 s | Client ID in 0.5 s |
+| Open the authorization page with it | Consent page shows our app's name | Goes on to Notion's sign-in and consent |
+| Control: an ID that is not registered | Refused (HTTP 400) | Refused (HTTP 400) |
+
+Then we did the normal route in a real account, on both apps: create the app, approve it, exchange the code, read the API, refresh the token and revoke it. Every step worked, and a revoked token was refused. It taught us three things that we added to the guides:
+
+- **Linear:** the prefilled setup link works, and with PKCE the client secret is not needed.
+- **Notion:** a new connection asks by default to edit pages and to see users' emails. Turn that off before customers see the consent screen.
+- **Notion:** the form does not ask for privacy or terms URLs, which our first version claimed.
+
+We deleted both apps afterwards.
+
+For an agent builder, the self-registration route can turn "create an app, then wait" into one request. The access covers the tools on the MCP server. Docusign, HubSpot, Slack and Xero also run MCP servers, but they do not offer self-registration. Slack says so in its docs.
 
 ## Limitations
 
-- **Nothing is Tested yet.** Library guides are Sourced from official docs read on 2026-12-12. Turning claims into Tested means creating apps on real developer accounts.
-- **Review times are what providers publish,** not what developers experience. Real waits can be longer.
-- **The agent can be wrong.** The fact check catches some errors, but a "corrected" check does not rewrite the guide. Read it before relying on it.
-- **Generation takes about a minute or two** and runs two to four Gemini calls, one of them with Google Search. The free tier has per-minute and daily request limits, so heavy use will hit them and the page will say so. There is no rate limiting or caching yet.
-- **Free tier data use.** On the Gemini API free tier, Google says prompts and responses are used to improve its products. The prompts here hold only public app names and public docs, but a deployment that takes private input should use a paid key.
-- **A small, fast model.** Gemini 2.5 Flash-Lite is chosen because its free tier includes Search. A larger model would likely write better guides; set `GEMINI_MODEL` on a key with billing turned on.
-- **The model can decline a request.** The app shows an error and asks for a different input.
-- **Composio managed status** is read from Composio's public list and can go out of date.
+- **Only Linear and Notion have Tested steps.** We connected the workspace that owns each app, not a second company's workspace. For the MCP shortcut, we stopped at sign-in. The other five guides rest on official pages, and "What we tried" shows how far we got without an account.
+- **Effort and time to test are our estimates.** The page says so. Review times are the providers' own figures, and real reviews can take longer.
+- **Agent guides are drafts.** They carry a permanent label. The quotes are checked, but the summary, the estimates and the advice are the model's. The agent can also miss a page that matters.
+- **Free quota.** On our free key, each stronger Gemini model allows 20 requests a day. After that the agent uses a lighter model, which works but writes less detail. A run took 20 to 102 seconds in our tests.
+- **Pages that need JavaScript** (Xero, for example) are read through [r.jina.ai](https://jina.ai/reader/), a public service. It receives only the URL of the page.
+- **Share links hold the whole guide** (about 3,500 characters), so nothing is stored on a server. Anyone can edit a link, so a shared guide says that it is not reviewed.
+- **The cache and the limit of 10 guides an hour for each visitor are in memory.** They reset when the server restarts and are not shared between servers.
 
-## What I'd build next
+## From 7 guides to 100
 
-- A freshness job that re-checks each guide's sources weekly and flags changes.
-- Save generated guides into the library after a person reviews them.
-- A "Tested" workflow: a short checklist a person completes when they actually create the app, which upgrades claims.
-- Rank the 546 bring your own toolkits by demand and generate those first.
-
-<!-- [ARN: add a line on why you chose this approach, or anything from your own setup attempts] -->
+1. Run the agent on the 100 toolkits with the most bring-your-own connections. Keep only guides whose approval answer is Sourced.
+2. Do each test app for real, as we did for Linear and Notion, and mark those steps Tested.
+3. Use the weekly check to find guides that need a new look.

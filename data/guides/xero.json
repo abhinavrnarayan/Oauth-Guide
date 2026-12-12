@@ -1,114 +1,283 @@
 {
   "slug": "xero",
   "app": "Xero",
+  "category": "Accounting & Finance",
   "website": "https://www.xero.com/",
   "developerPortal": "https://developer.xero.com/app/manage",
+  "authorizeUrl": "https://login.xero.com/identity/connect/authorize",
+  "tokenUrl": "https://identity.xero.com/connect/token",
   "composioManaged": "no",
   "difficulty": "medium",
-  "verdict": "Bring your own app. Free to build and test, but each Xero organisation can connect at most 5 uncertified apps, so serious distribution means Xero's certification.",
-  "timeToTesting": "About an hour",
-  "timeToProduction": "Unknown: depends on Xero's certification process",
-  "dataAccessNote": "Rate limits apply per organisation: 5 concurrent calls, 60 per minute, and 1,000 per day on free plans or 5,000 on paid plans.",
+  "verdict": "Connect 5 organisations free today. After that you pay, and later you certify.",
+  "approval": {
+    "answer": "Only after 50 connections",
+    "summary": "No review is needed for the first connections. Your plan sets the limit: 5 on the free Starter plan and 50 on Core. The Plus plan and above need certification.",
+    "evidence": "sourced",
+    "quotes": [
+      {
+        "sourceId": "connections",
+        "text": "The free Starter Tier allows up to 5 connections, you are then able to upgrade to the Core Tier which allows up to 50 connections"
+      },
+      {
+        "sourceId": "faq",
+        "text": "apply for Plus (your app will need to pass certification)"
+      }
+    ]
+  },
+  "recommendedPath": "Register a web app and test with the free demo company today. Put the Core plan in your budget for customer number 6. Build the certification checkpoints in from the start, because they also remove the 5-app limit on the customer's side.",
+  "timeToTesting": "45 min",
+  "timeToProduction": "Same day, up to 5 customers",
+  "effort": "3 to 5 hours",
+  "dataAccessNote": "Per organisation: 5 calls at once, 60 a minute, and 1,000 a day on your free plan or 5,000 on a paid plan. The plan is yours, not the customer's.",
+  "agentHandoff": {
+    "agentCanDo": [
+      "Write the OAuth flow with offline_access and the new granular scopes",
+      "Call /connections after sign-in, and store each tenant ID",
+      "Add limits for each tenant, Retry-After handling and a disconnect button",
+      "Compare the app with each certification checkpoint"
+    ],
+    "humanMustDo": [
+      "Sign in to the Xero developer portal, create the web app and copy the secret",
+      "Add a credit card to move from Starter to Core",
+      "Submit the app for certification, and choose a name without the word Xero"
+    ]
+  },
+  "setupArtifact": {
+    "label": "Find the connected Xero organisations",
+    "language": "typescript",
+    "code": "// Register this redirect URI at developer.xero.com/app/manage:\n// https://backend.composio.dev/api/v3/toolkits/auth/callback\n\nconst res = await fetch(\"https://api.xero.com/connections\", {\n  headers: { Authorization: `Bearer ${accessToken}`, \"Content-Type\": \"application/json\" }\n});\nif (!res.ok) throw new Error(`connections failed: ${res.status}`);\nconst tenants: { tenantId: string; tenantName: string; tenantType: string }[] = await res.json();\n// One sign-in can return several organisations. Let the user choose, then send\n// the chosen tenantId in the xero-tenant-id header of each accounting call."
+  },
   "blockers": [
     {
-      "title": "5 uncertified apps per organisation",
-      "detail": "Each organisation or practice can connect at most 5 uncertified apps. A Single Organisation App counts toward that limit. Certified apps have no limit.",
+      "title": "Your plan limits how many customers can connect",
+      "detail": "Starter is free and stops at 5 connections. Core costs 35 AUD a month and stops at 50. Plus costs 245 AUD a month, allows 1,000 and needs certification.",
+      "workaround": "Remove unused connections through the API, because each one counts. Move to Core before you invite customer number 6.",
       "evidence": "sourced",
-      "sourceIds": [
-        "x-limits"
+      "quotes": [
+        {
+          "sourceId": "connections",
+          "text": "The free Starter Tier allows up to 5 connections"
+        },
+        {
+          "sourceId": "pricing",
+          "text": "Monthly Tier Fee No charge $35 AUD $245 AUD $1445 AUD"
+        }
       ]
     },
     {
-      "title": "Certification to remove the limit",
-      "detail": "Xero suggests becoming an app partner to lift the limit, which means passing its certification checkpoints.",
+      "title": "5 uncertified apps in each customer's organisation",
+      "detail": "A Xero organisation can connect at most 5 uncertified apps from all vendors together. If the customer already has 5, yours cannot connect.",
+      "workaround": "Ask during onboarding which other apps are connected. Certification removes this limit for your app.",
       "evidence": "sourced",
-      "sourceIds": [
-        "x-connections",
-        "x-cert"
+      "quotes": [
+        {
+          "sourceId": "limits",
+          "text": "Each organisation or practice is limited to connecting a maximum of five uncertified apps"
+        }
       ]
     },
     {
-      "title": "Daily call limit on free plans",
-      "detail": "1,000 calls per day per organisation on free plans, 5,000 on paid plans.",
+      "title": "No AI training on Xero data",
+      "detail": "Xero's developer terms forbid the use of API data to train or fine-tune AI models. Xero says it monitors this and may end access.",
+      "workaround": "Use Xero data only to answer the current request. Turn off training and data retention with your model vendor, and keep proof.",
       "evidence": "sourced",
-      "sourceIds": [
-        "x-limits"
+      "quotes": [
+        {
+          "sourceId": "terms",
+          "text": "You must not use API Data sourced from the Xero developer platform to train or fine tune any artificial intelligence models"
+        }
       ]
+    },
+    {
+      "title": "New apps must use granular scopes",
+      "detail": "Apps created since March 2026 get the new granular scopes. The old broad scopes end in September 2027.",
+      "workaround": "Take scope names from Xero's scopes page only. Older tutorials may still show the broad scopes.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "cert",
+          "text": "Apps created on or after 2 March 2026 will use the new granular scopes"
+        }
+      ]
+    },
+    {
+      "title": "Certification time is not published",
+      "detail": "We found the checkpoints, but no review time on the Xero pages we read. Plan some weeks of margin, and ask api@xero.com for a current estimate.",
+      "workaround": "Check every item on the checkpoints page before you submit, so you do not need a second round.",
+      "evidence": "uncertain",
+      "quotes": []
     }
   ],
   "steps": [
     {
       "phase": "testing",
       "owner": "you",
-      "title": "Create an app in the Xero developer portal",
-      "detail": "Choose the web app (code flow) type and add a redirect URI.",
-      "evidence": "uncertain",
-      "sourceIds": [
-        "x-flow"
+      "title": "Create a web app in the developer portal",
+      "detail": "Choose the standard auth code flow. Add your HTTPS redirect URI. For local tests, localhost works but 127.0.0.1 does not.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "flow",
+          "text": "The standard authorization code flow is suitable for web server applications that can securely store a client secret"
+        }
       ]
     },
     {
       "phase": "testing",
       "owner": "you",
-      "title": "Run the authorization code flow",
-      "detail": "Send the user to authorize, exchange the code for tokens, then call the connections endpoint to get the tenant ID before calling the API.",
+      "title": "Open the demo company",
+      "detail": "It is free, comes with sample data, and can be reset at any time from My Xero.",
       "evidence": "sourced",
-      "sourceIds": [
-        "x-flow"
+      "quotes": [
+        {
+          "sourceId": "demo",
+          "text": "The demo company is the best way to learn how Xero works and to test an integration or add-on"
+        }
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "agent",
+      "title": "Sign in and read the tenant list",
+      "detail": "Exchange the code within 5 minutes. Then call /connections to learn which organisations the user connected.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "connections",
+          "text": "This is a good first call to make after completing the authorisation process"
+        }
       ]
     },
     {
       "phase": "production",
       "owner": "you",
-      "title": "Plan for the 5 uncertified app limit",
-      "detail": "Customers who already use several uncertified apps may not be able to connect yours.",
+      "title": "Choose the plan",
+      "detail": "Add a credit card and buy Core when you need more than 5 connections.",
       "evidence": "sourced",
-      "sourceIds": [
-        "x-limits"
+      "quotes": [
+        {
+          "sourceId": "pricing",
+          "text": "You need a card on file to move from Starter to core"
+        }
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "agent",
+      "title": "Build the certification checkpoints",
+      "detail": "Show the organisation name and connection status. Add a working disconnect button. Request offline_access and only the scopes you use.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "cert",
+          "text": "Using the offline_access scope is a requirement for certification"
+        }
       ]
     },
     {
       "phase": "production",
       "owner": "provider",
-      "title": "Xero app partner certification",
-      "detail": "Work through Xero's certification checkpoints. Time not published on the pages read.",
-      "evidence": "uncertain",
-      "sourceIds": [
-        "x-cert"
+      "title": "Pass certification",
+      "detail": "Xero checks the app against its checkpoints and then moves it to the Plus plan.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "cert",
+          "text": "Once certified you'll be upgraded to the Plus Tier"
+        }
       ]
+    }
+  ],
+  "checks": [
+    {
+      "claim": "Pilots are free",
+      "result": "corrected",
+      "note": "Our first version missed Xero's plans. Only 5 connections are free, and Core costs 35 AUD a month."
+    },
+    {
+      "claim": "The daily limit depends on the customer's Xero plan",
+      "result": "corrected",
+      "note": "It depends on your developer plan: 1,000 calls a day on Starter and 5,000 on the paid plans."
+    },
+    {
+      "claim": "No Composio managed app",
+      "result": "confirmed",
+      "note": "Composio's Xero page says you need your own Xero app."
+    },
+    {
+      "claim": "How long certification takes",
+      "result": "unverified",
+      "note": "Not on the Xero pages we read."
     }
   ],
   "sources": [
     {
-      "id": "x-limits",
-      "title": "OAuth 2.0 API limits",
-      "url": "https://developer.xero.com/documentation/guides/oauth2/limits/",
-      "readOn": "2026-12-12"
-    },
-    {
-      "id": "x-flow",
-      "title": "The standard authorization code flow",
-      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow/",
-      "readOn": "2026-12-12"
-    },
-    {
-      "id": "x-connections",
+      "id": "connections",
       "title": "Managing connections",
       "url": "https://developer.xero.com/documentation/best-practices/managing-connections/connections/",
       "readOn": "2026-12-12"
     },
     {
-      "id": "x-cert",
+      "id": "pricing",
+      "title": "Xero developer pricing",
+      "url": "https://developer.xero.com/pricing",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "faq",
+      "title": "Xero developer FAQ",
+      "url": "https://developer.xero.com/faq",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "limits",
+      "title": "OAuth 2.0 API limits",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/limits/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "terms",
+      "title": "Xero developer platform terms",
+      "url": "https://developer.xero.com/xero-developer-platform-terms-conditions",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "cert",
       "title": "Certification checkpoints",
       "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints",
       "readOn": "2026-12-12"
+    },
+    {
+      "id": "flow",
+      "title": "Standard authorization code flow",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "demo",
+      "title": "Development accounts and the demo company",
+      "url": "https://developer.xero.com/documentation/development-accounts",
+      "readOn": "2026-12-12"
     }
   ],
-  "checks": [
+  "attempts": [
     {
-      "claim": "Xero needs your own OAuth app (not Composio managed)",
-      "result": "confirmed",
-      "note": "Xero is not in Composio's managed OAuth list, so developers bring their own app."
+      "what": "Opened the developer portal signed out (https://developer.xero.com/app/manage)",
+      "result": "blocked",
+      "detail": "The page opens (HTTP 200) and shows a sign-in prompt. An agent stops here without an account.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Sent a fake client ID to the token endpoint (https://identity.xero.com/connect/token)",
+      "result": "worked",
+      "detail": "The endpoint is live. It rejected the fake request with \"invalid_client\" (HTTP 400), as it should.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Looked for an MCP server (https://mcp.xero.com)",
+      "result": "blocked",
+      "detail": "It exists, but it does not offer self-registration.",
+      "on": "2026-12-12"
     }
   ],
   "lastChecked": "2026-12-12",

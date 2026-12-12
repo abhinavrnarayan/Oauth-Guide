@@ -1,0 +1,295 @@
+{
+  "slug": "linear",
+  "app": "Linear",
+  "category": "Issue Tracking & Engineering",
+  "website": "https://linear.app/",
+  "developerPortal": "https://linear.app/settings/api",
+  "authorizeUrl": "https://linear.app/oauth/authorize",
+  "tokenUrl": "https://api.linear.app/oauth/token",
+  "composioManaged": "yes",
+  "difficulty": "easy",
+  "verdict": "Make the app public, and any workspace can connect.",
+  "approval": {
+    "answer": "No review found in the docs",
+    "summary": "Linear has a setting that makes an app publicly installable. Its OAuth pages describe no review step before that. They do not say in so many words that there is none.",
+    "evidence": "sourced",
+    "quotes": [
+      {
+        "sourceId": "manifest",
+        "text": "Whether the application is private to one workspace or publicly installable"
+      }
+    ]
+  },
+  "recommendedPath": "Open the setup file, add your name, and create the app as public. Connect a second workspace the same day. Use actor=app if your agent must act under its own name.",
+  "timeToTesting": "15 min",
+  "timeToProduction": "Same day",
+  "effort": "1 to 2 hours",
+  "dataAccessNote": "Access tokens last 24 hours, so refresh is necessary. Limit: 5,000 requests an hour for each user or app user.",
+  "agentHandoff": {
+    "agentCanDo": [
+      "Write the app manifest and the prefilled setup link, and check the manifest with Linear's JSON Schema",
+      "Write the OAuth flow with PKCE, small scopes and actor=app",
+      "Build token refresh that saves both new tokens together"
+    ],
+    "humanMustDo": [
+      "Sign in as a workspace admin and create the app from the link",
+      "Copy the client secret into your secret store",
+      "Ask a customer's admin to approve the install when you use actor=app"
+    ]
+  },
+  "setupArtifact": {
+    "label": "Linear OAuth app manifest",
+    "language": "json",
+    "openWith": "https://linear.app/settings/api/applications/new?manifest=",
+    "code": "{\n  \"$schema\": \"https://linear.app/.well-known/oauth-app-manifest.schema.json\",\n  \"schemaVersion\": \"1.0.0\",\n  \"distribution\": \"public\",\n  \"display\": {\n    \"description\": \"Creates and updates Linear issues for your AI agent.\"\n  },\n  \"developer\": {\n    \"name\": \"Your Company\"\n  },\n  \"oauth\": {\n    \"client_name\": \"Your Agent\",\n    \"client_uri\": \"https://example.com\",\n    \"redirect_uris\": [\n      \"https://backend.composio.dev/api/v3/toolkits/auth/callback\"\n    ]\n  }\n}"
+  },
+  "blockers": [
+    {
+      "title": "actor=app needs a workspace admin",
+      "detail": "With actor=app, issues and comments come from your agent and not from the user. But a workspace admin must complete the install.",
+      "workaround": "Let individual users start with the default user actor. Offer \"install as an agent\" as a separate button for admins.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "agents",
+          "text": "Because this will be installed with a workspace scope admin permissions are required to complete the installation"
+        },
+        {
+          "sourceId": "actor",
+          "text": "actions performed with the received OAuth token will come from the app itself"
+        }
+      ]
+    },
+    {
+      "title": "Tokens expire every 24 hours",
+      "detail": "Each refresh returns a new refresh token, which lasts 30 days. An agent that stays idle for 30 days loses the connection.",
+      "workaround": "Save both tokens in one transaction. Refresh once a week, even when the agent is idle.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "oauth",
+          "text": "The access token is valid for 24 hours and will need to be refreshed when it expires"
+        },
+        {
+          "sourceId": "oauth",
+          "text": "Each refresh token expires 30 days after issuance"
+        }
+      ]
+    },
+    {
+      "title": "Customer admins can require approval",
+      "detail": "Paid workspaces can turn on approval for third-party apps. The member then sends a request, and an admin decides.",
+      "workaround": "Ask for small scopes. Tell the user that the admin gets an email with the request and can approve it there.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "approvals",
+          "text": "When a workspace member tries to install a third-party app, Linear will display a screen which allows the member to request approval"
+        }
+      ]
+    },
+    {
+      "title": "Every admin of the app's workspace can manage it",
+      "detail": "The app belongs to the workspace where you create it, and each admin there has access to it.",
+      "workaround": "Create a separate Linear workspace for the app, as Linear recommends.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "oauth",
+          "text": "It is highly recommended you create a workspace for the purpose of managing the OAuth2 Application, as each admin user will have access"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "phase": "testing",
+      "owner": "agent",
+      "title": "Write the manifest",
+      "detail": "Set the name, the redirect URI and distribution: public. Check the file with Linear's JSON Schema.",
+      "evidence": "tested",
+      "quotes": [
+        {
+          "sourceId": "manifest",
+          "text": "OAuth app manifests let developers define a Linear OAuth app as structured data instead of filling the form manually"
+        }
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Create the app as an admin",
+      "detail": "Use the button in Setup config, or go to Settings > Administration > API. Then copy the client ID and secret.",
+      "evidence": "tested",
+      "quotes": [
+        {
+          "sourceId": "api",
+          "text": "Create and manage webhooks and OAuth applications in Settings > Administration > API. Admin permissions in your workspace are necessary to view this page"
+        }
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "agent",
+      "title": "Write the sign-in and refresh",
+      "detail": "Use PKCE, request small scopes, and save the new token pair after each refresh. In our test, PKCE worked without the client secret.",
+      "evidence": "tested",
+      "quotes": [
+        {
+          "sourceId": "oauth",
+          "text": "Linear supports the PKCE flow"
+        },
+        {
+          "sourceId": "oauth",
+          "text": "A successful refresh returns a new access token and refresh token"
+        }
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Connect a second workspace",
+      "detail": "Check that distribution is public, then install the app in a workspace you do not use for development.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "manifest",
+          "text": "Whether the application is private to one workspace or publicly installable"
+        }
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Optional: submit to the Integration Directory",
+      "detail": "Linear accepts useful integrations from formal companies. It generally refuses hobby and low-effort apps. The review time is not published.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "directory",
+          "text": "We'll accept integrations that we think are useful to the community and are built by formal companies"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "claim": "Linear confirms that there is no review",
+      "result": "corrected",
+      "note": "Our first version marked this confirmed and cited a page that does not say it. The docs describe a public setting and no review, and the guide now says exactly that."
+    },
+    {
+      "claim": "actor=app works for any user",
+      "result": "corrected",
+      "note": "Our first version missed that a workspace admin must complete the install."
+    },
+    {
+      "claim": "The setup manifest is valid",
+      "result": "confirmed",
+      "note": "We checked it with the JSON Schema that Linear publishes. npm run check-guides -- --live repeats the check."
+    }
+  ],
+  "sources": [
+    {
+      "id": "manifest",
+      "title": "OAuth application manifests",
+      "url": "https://linear.app/developers/oauth-app-manifests",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "oauth",
+      "title": "OAuth 2.0 authentication",
+      "url": "https://linear.app/developers/oauth-2-0-authentication",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "actor",
+      "title": "OAuth actor authorization",
+      "url": "https://linear.app/developers/oauth-actor-authorization",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "agents",
+      "title": "Agents: getting started",
+      "url": "https://linear.app/developers/agents",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "approvals",
+      "title": "Third-party app approvals",
+      "url": "https://linear.app/docs/third-party-application-approvals",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "api",
+      "title": "API and webhooks settings",
+      "url": "https://linear.app/docs/api-and-webhooks",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "directory",
+      "title": "Integration Directory",
+      "url": "https://linear.app/docs/integration-directory",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "mcp",
+      "title": "Linear MCP server",
+      "url": "https://linear.app/docs/mcp.md",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "attempts": [
+    {
+      "what": "Created a real app and completed a sign-in, with an account",
+      "result": "worked",
+      "detail": "The setup link filled in the form. We approved read access, got a token, read the API, refreshed the token and revoked it. The revoked token was refused (HTTP 401). The app was private, so we did not test an install in a second workspace. We deleted it afterwards.",
+      "on": "2026-12-13",
+      "byHand": true
+    },
+    {
+      "what": "Registered a new OAuth client at mcp.linear.app, without an account",
+      "result": "worked",
+      "detail": "We got a client ID in 0.4 seconds, and the consent page opened with our app's name. An unregistered ID was refused. We did not sign in, so the token exchange is not tested.",
+      "on": "2026-12-13",
+      "byHand": true
+    },
+    {
+      "what": "Opened the developer portal signed out (https://linear.app/settings/api)",
+      "result": "blocked",
+      "detail": "The page opens (HTTP 200) and shows a sign-in prompt. An agent stops here without an account.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Sent a fake client ID to the token endpoint (https://api.linear.app/oauth/token)",
+      "result": "worked",
+      "detail": "The endpoint is live. It rejected the fake request with \"invalid_client\" (HTTP 400), as it should.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Looked for an MCP server (https://mcp.linear.app)",
+      "result": "worked",
+      "detail": "It exists, and it lets an agent register its own OAuth client.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Checked the config file with the provider's JSON Schema (https://linear.app/.well-known/oauth-app-manifest.schema.json)",
+      "result": "worked",
+      "detail": "The file is valid.",
+      "on": "2026-12-12"
+    }
+  ],
+  "lastChecked": "2026-12-12",
+  "generatedBy": "library",
+  "shortcut": {
+    "title": "Let your agent register itself",
+    "detail": "Linear's MCP server gives any agent an OAuth client with one request: no account, no console, no review. The access covers the tools on that server.",
+    "evidence": "tested",
+    "quotes": [
+      {
+        "sourceId": "mcp",
+        "text": "The interactive setup flow uses OAuth 2.1 with dynamic client registration"
+      }
+    ]
+  }
+}

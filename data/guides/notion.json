@@ -1,21 +1,98 @@
 {
   "slug": "notion",
   "app": "Notion",
+  "category": "Docs & Knowledge",
   "website": "https://www.notion.com/",
   "developerPortal": "https://www.notion.so/profile/integrations",
+  "authorizeUrl": "https://api.notion.com/v1/oauth/authorize",
+  "tokenUrl": "https://api.notion.com/v1/oauth/token",
   "composioManaged": "yes",
   "difficulty": "easy",
-  "verdict": "Self serve. A public integration works for any workspace right away, and the Marketplace listing is optional.",
-  "timeToTesting": "Under an hour",
-  "timeToProduction": "Same day: no review is required to go live",
-  "dataAccessNote": "Users choose which pages to share with the integration during authorization, so access is limited to those pages.",
+  "verdict": "Create the app, choose Any workspace, and any customer can connect.",
+  "approval": {
+    "answer": "No",
+    "summary": "No review is needed to connect other companies' workspaces. A security review applies only if you want a Marketplace listing.",
+    "evidence": "sourced",
+    "quotes": [
+      {
+        "sourceId": "public",
+        "text": "Public connections must undergo a Notion security review before being listed on the Marketplace. You can create and use a public connection without listing it"
+      }
+    ]
+  },
+  "recommendedPath": "Create a public connection, choose Any workspace, and go live the same day. Use Composio's managed app only if you do not need your own name on the consent screen.",
+  "timeToTesting": "20 min",
+  "timeToProduction": "Same day",
+  "effort": "1 to 2 hours",
+  "dataAccessNote": "Users choose which pages to share, so a new connection can see nothing at first. Limits: 180 requests a minute, or 600 on Business and Enterprise workspaces.",
+  "agentHandoff": {
+    "agentCanDo": [
+      "Write the token exchange with HTTP Basic authentication, and store the refresh token",
+      "Set the Notion-Version header and handle 429 replies",
+      "Show a clear message when the user shared no pages"
+    ],
+    "humanMustDo": [
+      "Sign in, create the connection and choose Any workspace. You cannot change this later",
+      "Choose the capabilities, and copy the client ID and secret",
+      "Submit the Marketplace listing, if you want one"
+    ]
+  },
+  "setupArtifact": {
+    "label": "Notion custom OAuth",
+    "language": "typescript",
+    "code": "// Add this redirect URI in the connection's Configuration tab:\n// https://backend.composio.dev/api/v3/toolkits/auth/callback\n\nconst authConfig = await composio.authConfigs.create(\"notion\", {\n  type: \"use_custom_auth\",\n  authScheme: \"OAUTH2\",\n  name: \"Notion custom OAuth\",\n  credentials: {\n    client_id: process.env.NOTION_CLIENT_ID!,\n    client_secret: process.env.NOTION_CLIENT_SECRET!,\n    oauth_redirect_uri: \"https://backend.composio.dev/api/v3/toolkits/auth/callback\"\n  }\n});"
+  },
   "blockers": [
     {
-      "title": "Installation scope cannot be changed later",
-      "detail": "Choose 'Any workspace' when creating a public integration. Notion does not let you change it afterward.",
+      "title": "The installation scope is permanent",
+      "detail": "You choose which workspaces can install the connection when you create it. To change it, you must create a new connection.",
+      "workaround": "Choose Any workspace, even for a small beta. Create it in a company workspace, because the development workspace is also permanent.",
       "evidence": "sourced",
-      "sourceIds": [
-        "n-public"
+      "quotes": [
+        {
+          "sourceId": "public",
+          "text": "Installation scope is set once, at creation time, and can't be changed afterward"
+        },
+        {
+          "sourceId": "public",
+          "text": "The workspace you're in becomes the connection's development workspace. It can't be changed later"
+        }
+      ]
+    },
+    {
+      "title": "Each user must connect separately",
+      "detail": "A connection belongs to the one user who authorised it. Other members of the same workspace must go through the flow themselves.",
+      "workaround": "Store tokens for each user, not for each workspace. Design your invite flow for several people from one company.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "public",
+          "text": "After a user authorizes a OAuth integration, only that user can interact with the connection in their workspace"
+        }
+      ]
+    },
+    {
+      "title": "You see only the pages the user picks",
+      "detail": "During the consent flow, the user selects the pages to share. Your agent gets nothing outside them.",
+      "workaround": "Say before the redirect which pages to choose. If a search returns nothing, offer a link to connect again.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "public",
+          "text": "Public connections use the OAuth page picker, where users choose which pages to grant access to during the authorization flow"
+        }
+      ]
+    },
+    {
+      "title": "Low request limits for background work",
+      "detail": "Business and Enterprise workspaces allow 600 requests a minute. All other plans allow 180, about 3 a second.",
+      "workaround": "Put requests in a queue, obey Retry-After, and use webhooks instead of repeated full reads.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "limits",
+          "text": "180 requests per minute (an average of 3 per second)"
+        }
       ]
     }
   ],
@@ -23,56 +100,167 @@
     {
       "phase": "testing",
       "owner": "you",
-      "title": "Create a public integration",
-      "detail": "Set installation scope to 'Any workspace' at creation.",
-      "evidence": "sourced",
-      "sourceIds": [
-        "n-public"
+      "title": "Create a public connection",
+      "detail": "In the Developer portal, choose New connection, then OAuth. Add your redirect URI and choose Any workspace.",
+      "evidence": "tested",
+      "quotes": [
+        {
+          "sourceId": "public",
+          "text": "Under Authentication method, choose OAuth. Add your redirect URIs, set Installable in to Any workspace, and select Create connection"
+        }
       ]
     },
     {
       "phase": "testing",
       "owner": "you",
-      "title": "Set the redirect URI and run the OAuth flow",
-      "detail": "During authorization the user picks the pages the integration can access.",
-      "evidence": "sourced",
-      "sourceIds": [
-        "n-auth",
-        "n-public"
+      "title": "Choose capabilities and copy the credentials",
+      "detail": "Both are on the Configuration tab. In our test, a new connection asked by default to edit pages and to see users' emails. Turn off what the agent does not need.",
+      "evidence": "tested",
+      "quotes": [
+        {
+          "sourceId": "public",
+          "text": "choose the connection's capabilities on the Configuration tab. Then copy your OAuth client ID and OAuth client secret from the same tab"
+        }
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "agent",
+      "title": "Exchange the code for tokens",
+      "detail": "Send the client ID and secret with HTTP Basic authentication. Store both the access token and the refresh token.",
+      "evidence": "tested",
+      "quotes": [
+        {
+          "sourceId": "auth",
+          "text": "The request is authorized using HTTP Basic Authentication"
+        },
+        {
+          "sourceId": "auth",
+          "text": "Refreshing an access token will generate a new access token and a new refresh token"
+        }
       ]
     },
     {
       "phase": "production",
       "owner": "you",
-      "title": "Optional: list on the Notion Marketplace",
-      "detail": "Listing is optional and goes through Notion's review.",
+      "title": "Go live with your authorization URL",
+      "detail": "Any workspace can connect now. You do not need a listing.",
       "evidence": "sourced",
-      "sourceIds": [
-        "n-public"
+      "quotes": [
+        {
+          "sourceId": "public",
+          "text": "You can create and use a public connection without listing it"
+        }
       ]
-    }
-  ],
-  "sources": [
-    {
-      "id": "n-public",
-      "title": "Public integrations overview",
-      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
-      "readOn": "2026-12-12"
     },
     {
-      "id": "n-auth",
-      "title": "Notion API authorization",
-      "url": "https://developers.notion.com/guides/authorization/overview",
-      "readOn": "2026-12-12"
+      "phase": "production",
+      "owner": "provider",
+      "title": "Optional: Marketplace review",
+      "detail": "Submit the listing if you want people to find you in Notion's directory.",
+      "evidence": "sourced",
+      "quotes": [
+        {
+          "sourceId": "market",
+          "text": "After submission, expect to hear back from our team within 5-10 business days via email"
+        }
+      ]
     }
   ],
   "checks": [
     {
-      "claim": "Developer portal URL",
-      "result": "unverified",
-      "note": "The integrations page location was not re-read today."
+      "claim": "You need privacy and terms URLs before you get credentials",
+      "result": "corrected",
+      "note": "Our first version said this and cited a page that no longer exists. The real form asks for neither, so we removed it."
+    },
+    {
+      "claim": "No review for direct OAuth",
+      "result": "confirmed",
+      "note": "Notion says you can create and use a public connection without a listing."
+    },
+    {
+      "claim": "The installation scope is permanent",
+      "result": "confirmed",
+      "note": "Stated on Notion's public integrations page."
+    }
+  ],
+  "sources": [
+    {
+      "id": "public",
+      "title": "Public integrations",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "auth",
+      "title": "Authorization guide",
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "limits",
+      "title": "Request limits",
+      "url": "https://developers.notion.com/reference/request-limits.md",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "market",
+      "title": "List on the Marketplace",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing.md",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "mcp",
+      "title": "Build an MCP client for Notion",
+      "url": "https://developers.notion.com/guides/mcp/build-mcp-client.md",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "attempts": [
+    {
+      "what": "Created a real app and completed a sign-in, with an account",
+      "result": "worked",
+      "detail": "The form asked for a name, OAuth, Any workspace and a redirect URI. We shared one page, got a token, and the API returned only that page. Refresh worked, and the revoked token was refused (HTTP 401). We connected only the workspace that owns the app, then deleted it.",
+      "on": "2026-12-13",
+      "byHand": true
+    },
+    {
+      "what": "Registered a new OAuth client at mcp.notion.com, without an account",
+      "result": "worked",
+      "detail": "We got a client ID in 0.5 seconds, and Notion sent us on to its sign-in and consent flow. An unregistered ID was refused. We did not sign in, so the token exchange is not tested.",
+      "on": "2026-12-13",
+      "byHand": true
+    },
+    {
+      "what": "Opened the developer portal signed out (https://www.notion.so/profile/integrations)",
+      "result": "blocked",
+      "detail": "The page opens (HTTP 200) and shows a sign-in prompt. An agent stops here without an account.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Sent a fake client ID to the token endpoint (https://api.notion.com/v1/oauth/token)",
+      "result": "worked",
+      "detail": "The endpoint is live. It rejected the fake request with \"invalid_client\" (HTTP 401), as it should.",
+      "on": "2026-12-12"
+    },
+    {
+      "what": "Looked for an MCP server (https://mcp.notion.com)",
+      "result": "worked",
+      "detail": "It exists, and it lets an agent register its own OAuth client.",
+      "on": "2026-12-12"
     }
   ],
   "lastChecked": "2026-12-12",
-  "generatedBy": "library"
+  "generatedBy": "library",
+  "shortcut": {
+    "title": "Let your agent register itself",
+    "detail": "Notion's MCP server gives any agent an OAuth client with one request: no account, no console, no review. The access covers the tools on that server.",
+    "evidence": "tested",
+    "quotes": [
+      {
+        "sourceId": "mcp",
+        "text": "use the advertised `registration_endpoint` for dynamic client registration"
+      }
+    ]
+  }
 }
