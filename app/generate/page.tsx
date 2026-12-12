@@ -56,7 +56,7 @@ export default function GeneratePage() {
       <h1>Generate a guide</h1>
       <p className="muted">
         An agent searches the provider&apos;s own developer docs, writes the guide, then fact checks its main claims against the sources it cites.
-        It takes one to three minutes. Nothing the agent writes is marked Tested.
+        It takes a minute or two. Nothing the agent writes is marked Tested.
       </p>
       <form onSubmit={run} className="row" style={{ marginBottom: 20 }}>
         <input type="text" placeholder="App name, e.g. Zoom" value={app} onChange={(e) => setApp(e.target.value)} required maxLength={80} />

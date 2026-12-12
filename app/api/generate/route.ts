@@ -16,9 +16,9 @@ export async function POST(req: Request) {
   if (websiteRaw && !/^https?:\/\/[^\s]+$/.test(websiteRaw)) {
     return Response.json({ error: "The website should start with https://" }, { status: 400 });
   }
-  if (!process.env.ANTHROPIC_API_KEY || !process.env.CLAUDE_MODEL) {
+  if (!process.env.GEMINI_API_KEY) {
     return Response.json(
-      { error: "Live generation is not set up on this deployment. Set ANTHROPIC_API_KEY and CLAUDE_MODEL." },
+      { error: "Live generation is not set up on this deployment. Set GEMINI_API_KEY (a free key from Google AI Studio)." },
       { status: 503 }
     );
   }

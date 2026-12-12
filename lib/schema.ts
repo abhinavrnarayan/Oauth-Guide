@@ -1,5 +1,6 @@
-// JSON Schema for the submit_guide tool. Strict tool use requires every
-// property to be listed in "required" and additionalProperties to be false.
+// JSON Schema for the guide the agent returns. It is shown to the model in the
+// prompt, used for Gemini structured output when a reply needs reformatting,
+// and checked on every reply with hasShape.
 const evidence = { type: "string", enum: ["sourced", "uncertain"] };
 const sourceIds = { type: "array", items: { type: "string" } };
 
@@ -74,20 +75,24 @@ export const checksInputSchema = {
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === "object" && x !== null && !Array.isArray(x);
 
-/** Checks a tool input against the schema's required keys, so a truncated or malformed input is caught. */
-export function hasShape(input: unknown, schema: { required: readonly string[]; properties: Obj }): boolean {
+export type ShapeSchema = { required: readonly string[]; properties: Obj };
+
+/** Checks model output against the schema's required keys, types and allowed values, so a truncated or malformed answer is caught. */
+export function hasShape(input: unknown, schema: ShapeSchema): boolean {
   if (!isObj(input)) return false;
   for (const key of schema.required) {
     if (!(key in input)) return false;
     const prop = schema.properties[key] as Obj;
     const val = input[key];
     if (prop.type === "string" && typeof val !== "string") return false;
+    if (Array.isArray(prop.enum) && !prop.enum.includes(val)) return false;
     if (prop.type === "array") {
       if (!Array.isArray(val)) return false;
       const items = prop.items as Obj;
       if (items.type === "object") {
-        for (const it of val) if (!hasShape(it, items as { required: readonly string[]; properties: Obj })) return false;
+        for (const it of val) if (!hasShape(it, items as ShapeSchema)) return false;
       }
+      if (items.type === "string" && !val.every((v) => typeof v === "string")) return false;
     }
   }
   return true;
