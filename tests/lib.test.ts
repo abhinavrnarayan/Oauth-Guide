@@ -5,7 +5,7 @@ import { htmlToText, isPrivateAddress, assertPublicUrl } from "../lib/fetchPage"
 import { parseInput } from "../lib/input";
 import { findLibraryMatch, guides } from "../lib/guides";
 import { claimsOf, sanitizeAgentGuide, validateGuide } from "../lib/validate";
-import { applyEvidence, hostedDocs, isOfficial, settleHeadline, type Reviews } from "../lib/agent";
+import { applyEvidence, fastModels, hostedDocs, isOfficial, settleHeadline, writerModels, type Reviews } from "../lib/agent";
 import { decodeGuide, encodeGuide } from "../lib/share";
 import { hasShape, sharedGuideSchema } from "../lib/schema";
 import { guideToMarkdown } from "../lib/markdown";
@@ -78,6 +78,15 @@ test("evidence that fails either check becomes uncertain", () => {
   assert.equal(guide.approval.evidence, "sourced");
   assert.equal(checks.find((c) => c.claim === b3.title)?.result, "corrected");
   assert.equal(checks.filter((c) => [b1.title, b2.title, b4.title].includes(c.claim) && c.result === "unverified").length, 3);
+});
+
+test("GEMINI_MODEL is available to every step", () => {
+  const before = process.env.GEMINI_MODEL;
+  process.env.GEMINI_MODEL = "my-model";
+  assert.equal(writerModels()[0], "my-model");
+  assert.equal(fastModels().at(-1), "my-model");
+  if (before === undefined) delete process.env.GEMINI_MODEL;
+  else process.env.GEMINI_MODEL = before;
 });
 
 test("the headline is never firmer than its evidence", () => {

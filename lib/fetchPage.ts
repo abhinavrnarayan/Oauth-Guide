@@ -40,7 +40,7 @@ export function isPrivateAddress(ip: string): boolean {
 }
 
 /** Only public https hosts. Stops a supplied URL from reaching the server's own network. */
-// ponytail: DNS is checked before fetch, so a rebinding host could still slip through. Pin the address in a custom dispatcher if this ever runs inside a private network.
+// Known limit: DNS is checked before fetch, so a rebinding host could still slip through. Pin the address in a custom dispatcher if this ever runs inside a private network.
 export async function assertPublicUrl(raw: string): Promise<void> {
   const u = new URL(raw);
   if (u.protocol !== "https:" || u.username || u.password || u.port) throw new Error("not a plain https URL");

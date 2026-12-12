@@ -20,7 +20,7 @@
       }
     ]
   },
-  "recommendedPath": "Open Setup config and create a test app from the manifest today. Run a pilot on an unlisted app to reach 10 active workspaces, then submit to the Marketplace. Use Composio's Standard managed app if you need approved access before that.",
+  "recommendedPath": "Use the \"Create in Slack\" button to make a test app from the manifest today. Run a pilot on an unlisted app to reach 10 active workspaces, then submit to the Marketplace. Use Composio's Standard managed app if you need approved access before that.",
   "timeToTesting": "20 min",
   "timeToProduction": "Up to 12 weeks",
   "effort": "1 to 2 days",
@@ -131,7 +131,7 @@
       "phase": "testing",
       "owner": "you",
       "title": "Create the app from the manifest",
-      "detail": "Use the button in Setup config, or paste the manifest at api.slack.com/apps. Pick a development workspace, then copy the client ID and secret.",
+      "detail": "Use the \"Create in Slack\" button, or paste the manifest at api.slack.com/apps. Pick a development workspace, then copy the client ID and secret.",
       "evidence": "sourced",
       "quotes": [
         {

@@ -78,7 +78,7 @@
     {
       "title": "AI connectors need user-level access",
       "detail": "An app that mainly connects HubSpot to an outside generative AI tool must use user-level permissions, or HubSpot's MCP server, before it can be listed.",
-      "workaround": "Set isUserLevel to true from the start, as in the config here, so you do not have to change it before the listing.",
+      "workaround": "Set isUserLevel to true from the start, as in the setup file, so you do not have to change it before the listing.",
       "evidence": "sourced",
       "quotes": [
         {

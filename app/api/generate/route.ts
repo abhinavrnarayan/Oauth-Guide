@@ -5,7 +5,7 @@ import type { Guide } from "@/lib/types";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-// ponytail: both maps live in one server instance. Use a shared store such as Redis if this gets real traffic.
+// Known limit: both maps live in one server instance. Use a shared store such as Redis if this gets real traffic.
 const CACHE_MS = 60 * 60 * 1000;
 const cache = new Map<string, { at: number; guide: Guide }>();
 const WINDOW_MS = 60 * 60 * 1000;
