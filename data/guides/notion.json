@@ -1,0 +1,78 @@
+{
+  "slug": "notion",
+  "app": "Notion",
+  "website": "https://www.notion.com/",
+  "developerPortal": "https://www.notion.so/profile/integrations",
+  "composioManaged": "yes",
+  "difficulty": "easy",
+  "verdict": "Self serve. A public integration works for any workspace right away, and the Marketplace listing is optional.",
+  "timeToTesting": "Under an hour",
+  "timeToProduction": "Same day: no review is required to go live",
+  "dataAccessNote": "Users choose which pages to share with the integration during authorization, so access is limited to those pages.",
+  "blockers": [
+    {
+      "title": "Installation scope cannot be changed later",
+      "detail": "Choose 'Any workspace' when creating a public integration. Notion does not let you change it afterward.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "n-public"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Create a public integration",
+      "detail": "Set installation scope to 'Any workspace' at creation.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "n-public"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Set the redirect URI and run the OAuth flow",
+      "detail": "During authorization the user picks the pages the integration can access.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "n-auth",
+        "n-public"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Optional: list on the Notion Marketplace",
+      "detail": "Listing is optional and goes through Notion's review.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "n-public"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "n-public",
+      "title": "Public integrations overview",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "n-auth",
+      "title": "Notion API authorization",
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "Developer portal URL",
+      "result": "unverified",
+      "note": "The integrations page location was not re-read today."
+    }
+  ],
+  "lastChecked": "2026-12-12",
+  "generatedBy": "library"
+}

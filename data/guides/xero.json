@@ -1,0 +1,116 @@
+{
+  "slug": "xero",
+  "app": "Xero",
+  "website": "https://www.xero.com/",
+  "developerPortal": "https://developer.xero.com/app/manage",
+  "composioManaged": "no",
+  "difficulty": "medium",
+  "verdict": "Bring your own app. Free to build and test, but each Xero organisation can connect at most 5 uncertified apps, so serious distribution means Xero's certification.",
+  "timeToTesting": "About an hour",
+  "timeToProduction": "Unknown: depends on Xero's certification process",
+  "dataAccessNote": "Rate limits apply per organisation: 5 concurrent calls, 60 per minute, and 1,000 per day on free plans or 5,000 on paid plans.",
+  "blockers": [
+    {
+      "title": "5 uncertified apps per organisation",
+      "detail": "Each organisation or practice can connect at most 5 uncertified apps. A Single Organisation App counts toward that limit. Certified apps have no limit.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "x-limits"
+      ]
+    },
+    {
+      "title": "Certification to remove the limit",
+      "detail": "Xero suggests becoming an app partner to lift the limit, which means passing its certification checkpoints.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "x-connections",
+        "x-cert"
+      ]
+    },
+    {
+      "title": "Daily call limit on free plans",
+      "detail": "1,000 calls per day per organisation on free plans, 5,000 on paid plans.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "x-limits"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Create an app in the Xero developer portal",
+      "detail": "Choose the web app (code flow) type and add a redirect URI.",
+      "evidence": "uncertain",
+      "sourceIds": [
+        "x-flow"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Run the authorization code flow",
+      "detail": "Send the user to authorize, exchange the code for tokens, then call the connections endpoint to get the tenant ID before calling the API.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "x-flow"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Plan for the 5 uncertified app limit",
+      "detail": "Customers who already use several uncertified apps may not be able to connect yours.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "x-limits"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "provider",
+      "title": "Xero app partner certification",
+      "detail": "Work through Xero's certification checkpoints. Time not published on the pages read.",
+      "evidence": "uncertain",
+      "sourceIds": [
+        "x-cert"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "x-limits",
+      "title": "OAuth 2.0 API limits",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/limits/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "x-flow",
+      "title": "The standard authorization code flow",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "x-connections",
+      "title": "Managing connections",
+      "url": "https://developer.xero.com/documentation/best-practices/managing-connections/connections/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "x-cert",
+      "title": "Certification checkpoints",
+      "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "Xero needs your own OAuth app (not Composio managed)",
+      "result": "confirmed",
+      "note": "Xero is not in Composio's managed OAuth list, so developers bring their own app."
+    }
+  ],
+  "lastChecked": "2026-12-12",
+  "generatedBy": "library"
+}

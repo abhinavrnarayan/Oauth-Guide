@@ -1,0 +1,134 @@
+{
+  "slug": "hubspot",
+  "app": "HubSpot",
+  "website": "https://www.hubspot.com/",
+  "developerPortal": "https://developers.hubspot.com/",
+  "composioManaged": "yes",
+  "difficulty": "medium",
+  "verdict": "Self serve and quick to test with free developer test accounts. An unlisted app with marketplace distribution is capped at 25 installs until it is listed.",
+  "timeToTesting": "About an hour",
+  "timeToProduction": "Unknown: HubSpot's review time was not found",
+  "dataAccessNote": "Scopes are chosen per app. The person installing must be a Super Admin or have Marketplace Access.",
+  "blockers": [
+    {
+      "title": "25 install cap until listed",
+      "detail": "From 22 September 2025, apps created or migrated to platform version 2025.2 with marketplace distribution are capped at 25 installs until listed. Developer test accounts do not count.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "h-limits",
+        "h-manage"
+      ]
+    },
+    {
+      "title": "Listing needs 3 active installs and OAuth only",
+      "detail": "To be listed, the app must use OAuth as its only auth method and have at least 3 active, unique installs.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "h-listing"
+      ]
+    },
+    {
+      "title": "Installer permissions",
+      "detail": "The person installing must be a Super Admin or have Marketplace Access.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "h-limits"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Create a developer account and a test account",
+      "detail": "Test accounts are free and do not count toward install limits.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "h-quickstart",
+        "h-limits"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Create the app and set redirect URLs and scopes",
+      "detail": "On the 2025.2 platform this lives in the app config: auth type oauth, redirectUrls, requiredScopes, optionalScopes. Localhost works for development.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "h-oauth"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Run the OAuth flow",
+      "detail": "Send users to the authorization URL, then exchange the returned code for access and refresh tokens. Production redirect URLs must use https.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "h-quickstart"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Accept HubSpot's Acceptable Use Policy",
+      "detail": "Required before installing outside test accounts.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "h-limits"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "provider",
+      "title": "Marketplace listing review",
+      "detail": "Needed to lift the 25 install cap. Review time not published on the pages read.",
+      "evidence": "uncertain",
+      "sourceIds": [
+        "h-listing",
+        "h-manage"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "h-limits",
+      "title": "New Marketplace Distribution App Install Limits (changelog)",
+      "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "h-manage",
+      "title": "Manage apps in HubSpot",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "h-listing",
+      "title": "App listing requirements in the HubSpot Marketplace",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "h-oauth",
+      "title": "Working with OAuth (developer platform)",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "h-quickstart",
+      "title": "OAuth Quickstart Guide",
+      "url": "https://developers.hubspot.com/docs/apps/legacy-apps/authentication/oauth-quickstart-guide",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "Listing review time",
+      "result": "unverified",
+      "note": "Not found on HubSpot's pages. Worth asking HubSpot or a partner."
+    }
+  ],
+  "lastChecked": "2026-12-12",
+  "generatedBy": "library"
+}

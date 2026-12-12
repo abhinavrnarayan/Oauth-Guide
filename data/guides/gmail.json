@@ -1,0 +1,154 @@
+{
+  "slug": "gmail",
+  "app": "Gmail (Google)",
+  "website": "https://www.google.com/gmail/",
+  "developerPortal": "https://console.cloud.google.com/",
+  "composioManaged": "yes",
+  "difficulty": "hard",
+  "verdict": "Easy to test with up to 100 test users, but reading or sending mail for other people uses restricted scopes. Production needs Google's restricted scope verification and a yearly security assessment if data sits on your servers.",
+  "timeToTesting": "Under an hour",
+  "timeToProduction": "About 6 weeks or more for restricted scope review, plus the security assessment",
+  "dataAccessNote": "Most Gmail read and send scopes are restricted. Each Google Cloud project that uses them is verified separately.",
+  "blockers": [
+    {
+      "title": "Restricted scope verification",
+      "detail": "Apps that request restricted scopes must pass Google's restricted scope verification, which Google says takes about 6 weeks or longer.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-restricted"
+      ]
+    },
+    {
+      "title": "Annual security assessment",
+      "detail": "Apps that store or transmit restricted scope data on third party servers need a CASA security assessment, repeated every year.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-restricted"
+      ]
+    },
+    {
+      "title": "100 user cap while unverified",
+      "detail": "Unverified apps that request sensitive or restricted scopes show the unverified app screen and are capped at 100 users. Google can disable sign-in once the cap is used up.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-unverified"
+      ]
+    },
+    {
+      "title": "Testing tokens expire after 7 days",
+      "detail": "While the app is in Testing publishing status, refresh tokens expire after 7 days, so long running tests need people to sign in again.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-unverified"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Create a Google Cloud project and enable the Gmail API",
+      "detail": "Use a dedicated project, because verification applies per project.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-consent",
+        "g-restricted"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Configure the OAuth consent screen",
+      "detail": "Set app name, support email and audience. Choose External for customers outside your organization. Internal apps are exempt from verification.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-consent",
+        "g-unverified"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Pick the smallest set of scopes",
+      "detail": "Google groups scopes as non-sensitive, sensitive and restricted. Using a non-sensitive scope where possible avoids review.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-consent"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Add test users and create an OAuth client",
+      "detail": "Up to 100 test users can sign in while the app is in Testing status.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-unverified"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Verify your brand",
+      "detail": "Verified domain, privacy policy and homepage. Google says brand verification takes 2 to 3 business days.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-unverified"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "provider",
+      "title": "Restricted scope verification",
+      "detail": "Submit a justification and demo video for each restricted scope. About 6 weeks or more.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-restricted"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Pass the CASA security assessment",
+      "detail": "Needed when restricted data is stored or sent through your servers. Repeated each year.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "g-restricted"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "g-consent",
+      "title": "Configure the OAuth consent screen and choose scopes",
+      "url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "g-unverified",
+      "title": "Unverified apps (Google Cloud Help)",
+      "url": "https://support.google.com/cloud/answer/13463817",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "g-restricted",
+      "title": "Restricted scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "Sensitive scope verification takes about 10 business days",
+      "result": "unverified",
+      "note": "Stated on Google's pages, but this guide's Gmail scopes are restricted, so that timeline does not apply here."
+    },
+    {
+      "claim": "Hands-on setup of a test app",
+      "result": "unverified",
+      "note": "Not yet attempted on a real account. Marked sourced until someone tries it."
+    }
+  ],
+  "lastChecked": "2026-12-12",
+  "generatedBy": "library"
+}

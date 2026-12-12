@@ -1,0 +1,130 @@
+{
+  "slug": "slack",
+  "app": "Slack",
+  "website": "https://slack.com/",
+  "developerPortal": "https://api.slack.com/apps",
+  "composioManaged": "yes",
+  "difficulty": "hard",
+  "verdict": "An app can be created and installed in your own workspace in minutes. Distributing it to other workspaces without a Marketplace listing now comes with very low rate limits on reading message history.",
+  "timeToTesting": "Under an hour",
+  "timeToProduction": "Weeks to months: Marketplace review can take up to 10 business days plus up to 10 weeks",
+  "dataAccessNote": "Non-Marketplace commercial apps are limited to 1 request per minute and 15 objects on conversations.history and conversations.replies.",
+  "blockers": [
+    {
+      "title": "Rate limits for apps not on the Marketplace",
+      "detail": "From 29 May 2025, new non-Marketplace apps distributed commercially, and new installs of them, are limited to 1 request per minute and 15 objects per call on conversations.history and conversations.replies.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "s-ratelimit"
+      ]
+    },
+    {
+      "title": "Existing installs affected from March 2026",
+      "detail": "A third party issue tracker says existing installs became subject to the same limits from 3 March 2026. Not confirmed on Slack's own pages.",
+      "evidence": "uncertain",
+      "sourceIds": [
+        "s-issue"
+      ]
+    },
+    {
+      "title": "Long Marketplace review",
+      "detail": "Preliminary review takes up to 10 business days, then functional review up to 10 weeks for new apps and 6 weeks for resubmissions.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "s-review"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Create an app at api.slack.com/apps",
+      "detail": "From scratch or from a manifest, in a workspace where you can install apps.",
+      "evidence": "uncertain",
+      "sourceIds": [
+        "s-oauth"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Add a redirect URL and the scopes you need",
+      "detail": "Slack's OAuth v2 flow lets the app act as itself with bot scopes. Optional scopes can help installs succeed.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "s-oauth"
+      ]
+    },
+    {
+      "phase": "testing",
+      "owner": "you",
+      "title": "Install with the OAuth flow and exchange the code for a token",
+      "detail": "Request scopes, wait for approval, then exchange the temporary code for an access token.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "s-oauth"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "you",
+      "title": "Turn on public distribution",
+      "detail": "Lets other workspaces install the app, but message history reads are rate limited until listed.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "s-ratelimit"
+      ]
+    },
+    {
+      "phase": "production",
+      "owner": "provider",
+      "title": "Marketplace review",
+      "detail": "Preliminary review up to 10 business days, functional review up to 10 weeks.",
+      "evidence": "sourced",
+      "sourceIds": [
+        "s-review"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s-oauth",
+      "title": "Installing via OAuth authorization code flow",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "s-ratelimit",
+      "title": "Rate limit changes for non-Marketplace apps (changelog, 29 May 2025)",
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "s-review",
+      "title": "Slack Marketplace review guide",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "readOn": "2026-12-12"
+    },
+    {
+      "id": "s-issue",
+      "title": "Third party issue about existing installs (zeroclaw-labs/zeroclaw#1839)",
+      "url": "https://github.com/zeroclaw-labs/zeroclaw/issues/1839",
+      "readOn": "2026-12-12"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "Composio offers a managed Slack app",
+      "result": "confirmed",
+      "note": "Composio lists Standard (approved) and Legacy managed Slack apps. Standard does not receive some message triggers."
+    },
+    {
+      "claim": "Existing installs are limited from March 2026",
+      "result": "unverified",
+      "note": "Only a third party source found."
+    }
+  ],
+  "lastChecked": "2026-12-12",
+  "generatedBy": "library"
+}
